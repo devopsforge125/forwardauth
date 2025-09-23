@@ -1,25 +1,30 @@
-# Requires Contour (or fork) CRDs installed
-apiVersion: projectcontour.io/v1
+# Requires forked Contour CRDs installed
+apiVersion: projectcontour.io/v1alpha1
 kind: ExtensionService
 metadata:
   name: auth-grpc
   namespace: forwardauth
 spec:
+  loadBalancerPolicy:
+    strategy: WeightedLeastRequest
   protocol: h2
   services:
   - name: forwardauth
     port: 9090
+  timeoutPolicy:
+    response: 500ms
 ---
-apiVersion: projectcontour.io/v1
+apiVersion: projectcontour.io/v1alpha1
 kind: ExtensionService
 metadata:
   name: auth-http
   namespace: forwardauth
 spec:
-  protocol: h2c
+  loadBalancerPolicy:
+    strategy: WeightedLeastRequest
+  protocol: http/1.1
   services:
   - name: forwardauth
     port: 8080
   timeoutPolicy:
     response: 500ms
-

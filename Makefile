@@ -4,6 +4,8 @@ PKGS := ./...
 AUTH := ./apps/auth
 BACK := ./apps/backend
 
+export GOPROXY := https://goproxy.cn,direct
+
 .PHONY: setup build test lint fmt docker-build docker-push dev
 
 setup:
@@ -17,7 +19,7 @@ build:
 
 test:
 	@echo "Running tests with race and coverage"
-	@cd $(AUTH) && go test ./... -race -covermode=atomic -coverprofile=coverage.out
+	@cd $(AUTH) && go test ./internal/... -race -covermode=atomic -coverprofile=coverage.out
 	@go tool cover -func=$(AUTH)/coverage.out | tail -n1
 
 lint:

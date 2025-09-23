@@ -1,6 +1,7 @@
 package httpserver
 
 import (
+    "context"
     "net/http"
     "time"
 
@@ -26,6 +27,7 @@ func New(acceptToken string) *Server {
     s := &Server{e: e, AcceptToken: acceptToken}
     g := e.Group("/api/v1/auth/http")
     g.GET("/healthz", s.health)
+    g.Any("/forward", s.forward)   // Support exact prefix
     g.Any("/forward/*", s.forward) // Catch-all for forward auth
 
     // gRPC health exposure for convenience (gRPC runs on separate port)
@@ -63,4 +65,4 @@ func (s *Server) forward(c echo.Context) error {
 }
 
 func (s *Server) Start(addr string) error { return s.e.Start(addr) }
-func (s *Server) Shutdown() error        { return s.e.Shutdown(nil) }
+func (s *Server) Shutdown(ctx context.Context) error { return s.e.Shutdown(ctx) }

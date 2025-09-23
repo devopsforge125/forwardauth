@@ -9,6 +9,26 @@ static_resources:
         typed_config:
           "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
           stat_prefix: ingress_http
+          access_log:
+          - name: envoy.access_loggers.stdout
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
+              log_format:
+                json_format:
+                  ts: "%START_TIME%"
+                  method: "%REQ(:METHOD)%"
+                  path: "%REQ(X-ENVOY-ORIGINAL-PATH?)%"
+                  protocol: "%PROTOCOL%"
+                  status: "%RESPONSE_CODE%"
+                  resp_flags: "%RESPONSE_FLAGS%"
+                  duration_ms: "%DURATION%"
+                  upstream_host: "%UPSTREAM_HOST%"
+                  downstream_remote: "%DOWNSTREAM_REMOTE_ADDRESS%"
+                  x_request_id: "%REQ(X-REQUEST-ID)%"
+                  x_authz: "%RESP(x-authz)%"
+                  route: "%ROUTE_NAME%"
+                  authority: "%REQ(:AUTHORITY)%"
+                  user_agent: "%REQ(USER-AGENT)%"
           route_config:
             name: local_route
             virtual_hosts:
@@ -21,6 +41,7 @@ static_resources:
           - name: envoy.filters.http.ext_authz
             typed_config:
               "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthz
+              transport_api_version: V3
               http_service:
                 server_uri:
                   uri: http://auth:8080
@@ -29,7 +50,8 @@ static_resources:
                 path_prefix: /api/v1/auth/http/forward
               include_peer_certificate: false
           - name: envoy.filters.http.router
-            typed_config: {}
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
   clusters:
   - name: backend
     connect_timeout: 0.25s
@@ -54,4 +76,3 @@ admin:
   access_log_path: /dev/stdout
   address:
     socket_address: { address: 0.0.0.0, port_value: 9902 }
-

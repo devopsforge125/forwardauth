@@ -32,7 +32,7 @@ Use `Makefile` targets to keep workflows consistent.
 - PRs: clear summary, linked issues (`Closes #123`), test notes, and relevant manifest changes; CI must be green.
 
 ## Container & CI/CD
-- Dockerfile: use multi-stage build; final image should be `scratch` or distroless, running as non-root.
+- Dockerfile: use multi-stage build; final image should be minimal Alpine with common troubleshooting tools (curl, bash, dig, nc), running as non-root.
 - Tagging: push `ghcr.io/<owner>/<repo>:vX.Y.Z` and `:sha-<shortsha>` from CI (GitHub Actions).
 - Provenance: embed version/commit via `-ldflags "-X main.version=$TAG -X main.commit=$SHA"`.
 

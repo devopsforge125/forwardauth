@@ -45,8 +45,24 @@ func Middleware() echo.MiddlewareFunc {
                 host = req.RemoteAddr
             }
 
-            // Basic structured log via Echo logger
-            c.Logger().Infof("%s %s %d %dB %s ip=%s ua=%q qs=%q", req.Method, req.URL.String(), rec.status, rec.size, latency, host, req.UserAgent(), req.URL.RawQuery)
+            // Structured log via slog
+            slogger := L
+            fields := []any{
+                "ts", time.Now().UTC().Format(time.RFC3339Nano),
+                "component", "auth-http",
+                "method", req.Method,
+                "url", req.URL.String(),
+                "path", req.URL.Path,
+                "query", req.URL.RawQuery,
+                "status", rec.status,
+                "size", rec.size,
+                "latency_ms", latency.Milliseconds(),
+                "remote_ip", host,
+                "user_agent", req.UserAgent(),
+                "request_headers", CopyHeaders(req.Header),
+                "response_headers", CopyHeaders(c.Response().Header()),
+            }
+            slogger.Info("request", fields...)
 
             // Echo already wrote headers; nothing else to do
             return err
@@ -67,4 +83,3 @@ func CopyHeaders(h http.Header) map[string]string {
     }
     return out
 }
-

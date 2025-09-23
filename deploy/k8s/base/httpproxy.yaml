@@ -35,4 +35,8 @@ spec:
       extensionRef:
         name: auth-http
         namespace: forwardauth
-
+      httpSettings:
+        allowedAuthorizationHeaders:
+        - exact: Authorization
+          ignoreCase: true
+        pathPrefix: /api/v1/auth/http/forward

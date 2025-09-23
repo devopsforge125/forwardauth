@@ -2,7 +2,6 @@ package httpserver
 
 import (
     "encoding/json"
-    "io"
     "net/http"
     "net/http/httptest"
     "testing"
@@ -23,6 +22,7 @@ func TestForward_AllowAndDeny(t *testing.T) {
     rec2 := httptest.NewRecorder()
     s.e.ServeHTTP(rec2, req2)
     if rec2.Code != http.StatusForbidden { t.Fatalf("want 403 got %d", rec2.Code) }
+    if rec2.Header().Get("x-authz") != "deny" { t.Fatalf("missing deny header") }
 
     // Allow by bearer token
     req3 := httptest.NewRequest(http.MethodGet, "/api/v1/auth/http/forward", nil)
@@ -36,3 +36,10 @@ func TestForward_AllowAndDeny(t *testing.T) {
     if body["decision"] != "allow" { t.Fatalf("unexpected body: %s", rec.Body.String()) }
 }
 
+func TestHealth(t *testing.T) {
+    s := New("good")
+    req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/http/healthz", nil)
+    rec := httptest.NewRecorder()
+    s.e.ServeHTTP(rec, req)
+    if rec.Code != http.StatusOK { t.Fatalf("want 200 got %d", rec.Code) }
+}

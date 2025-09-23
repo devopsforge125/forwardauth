@@ -42,3 +42,24 @@ func TestCheck_AllowAndDeny(t *testing.T) {
     }
 }
 
+func TestCheck_QueryDecision(t *testing.T) {
+    s := New("good")
+    ln, err := net.Listen("tcp", "127.0.0.1:0")
+    if err != nil { t.Fatal(err) }
+    defer s.Stop()
+    go s.Serve(ln)
+
+    conn, err := grpc.Dial(ln.Addr().String(), grpc.WithInsecure())
+    if err != nil { t.Fatal(err) }
+    defer conn.Close()
+    cli := authv3.NewAuthorizationClient(conn)
+
+    req := &authv3.CheckRequest{Attributes: &authv3.AttributeContext{Request: &authv3.AttributeContext_Request{Http: &authv3.AttributeContext_HttpRequest{
+        Path: "/foo?decision=allow",
+    }}}}
+    resp, err := cli.Check(context.Background(), req)
+    if err != nil { t.Fatalf("check error: %v", err) }
+    if _, ok := resp.GetHttpResponse().(*authv3.CheckResponse_OkResponse); !ok {
+        t.Fatalf("expected ok response for query allow")
+    }
+}

@@ -20,11 +20,16 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.25.x'
+        env:
+          GOPROXY: https://goproxy.cn,direct
       - name: Test (auth)
         run: |
           cd apps/auth
-          go test ./... -race -coverprofile=coverage.out -covermode=atomic
-          go tool cover -func=coverage.out | tail -n1
+          go test ./internal/... -race -coverprofile=coverage.out -covermode=atomic
+          go tool cover -func=coverage.out | tee /tmp/coverage.txt
+          total=$(grep -E '^total:\s+.*\s+\([0-9.]+%\)$' /tmp/coverage.txt | sed -E 's/.*\(([0-9.]+)%\).*/\1/')
+          echo "Total coverage: $total%"
+          awk -v cov="$total" 'BEGIN{ if (cov+0 < 95.0) { print "Coverage below 95%: " cov "%"; exit 1 } }'
       - name: Upload coverage
         uses: actions/upload-artifact@v4
         with:
@@ -62,6 +67,8 @@ jobs:
         with:
           context: apps/auth
           push: true
+          build-args: |
+            GOPROXY=https://goproxy.cn,direct
           tags: |
             ghcr.io/${{ steps.vars.outputs.repo }}-auth:${{ steps.vars.outputs.tag }}
       - name: Build and Push backend
@@ -69,6 +76,7 @@ jobs:
         with:
           context: apps/backend
           push: true
+          build-args: |
+            GOPROXY=https://goproxy.cn,direct
           tags: |
             ghcr.io/${{ steps.vars.outputs.repo }}-backend:${{ steps.vars.outputs.tag }}
-

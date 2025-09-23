@@ -1,6 +1,9 @@
 package config
 
-import "testing"
+import (
+    "os"
+    "testing"
+)
 
 func TestAddrNormalize(t *testing.T) {
     if got := addr(":8080"); got != ":8080" { t.Fatalf("want :8080 got %s", got) }
@@ -8,3 +11,16 @@ func TestAddrNormalize(t *testing.T) {
     if got := addr("127.0.0.1:8080"); got != "127.0.0.1:8080" { t.Fatalf("host port not preserved") }
 }
 
+func TestNew_FromEnv(t *testing.T) {
+    t.Setenv("HTTP_ADDR", "8085")
+    t.Setenv("GRPC_ADDR", ":9095")
+    t.Setenv("AUTH_ACCEPT_TOKEN", "token123")
+    t.Setenv("LOG_JSON", "1")
+    cfg := New()
+    if cfg.HTTPAddr != ":8085" { t.Fatalf("HTTPAddr = %q", cfg.HTTPAddr) }
+    if cfg.GRPCAddr != ":9095" { t.Fatalf("GRPCAddr = %q", cfg.GRPCAddr) }
+    if cfg.AcceptToken != "token123" { t.Fatalf("AcceptToken = %q", cfg.AcceptToken) }
+    if !cfg.LogJSON { t.Fatalf("LogJSON expected true") }
+    // unset ensures defaults
+    os.Unsetenv("HTTP_ADDR"); os.Unsetenv("GRPC_ADDR"); os.Unsetenv("AUTH_ACCEPT_TOKEN"); os.Unsetenv("LOG_JSON")
+}

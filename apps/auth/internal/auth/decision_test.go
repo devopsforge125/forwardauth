@@ -39,3 +39,12 @@ func TestDecide_Bearer(t *testing.T) {
     }
 }
 
+func TestDecide_CaseInsensitiveQueryAndScheme(t *testing.T) {
+    q := url.Values{"decision": {"AlLoW"}}
+    if d := Decide(newReq("/", "", q), "good"); d != Allow {
+        t.Fatalf("query allow (mixed case) should allow")
+    }
+    if d := Decide(newReq("/", "Basic abc", nil), "good"); d != Deny {
+        t.Fatalf("non-bearer scheme should deny")
+    }
+}

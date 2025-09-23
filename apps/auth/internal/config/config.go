@@ -24,7 +24,16 @@ func New() Config {
         HTTPAddr:    addr(getenv("HTTP_ADDR", ":8080")),
         GRPCAddr:    addr(getenv("GRPC_ADDR", ":9090")),
         AcceptToken: getenv("AUTH_ACCEPT_TOKEN", "good"),
-        LogJSON:     getenv("LOG_JSON", "") != "",
+        LogJSON:     parseBool(getenv("LOG_JSON", "1")),
+    }
+}
+
+func parseBool(v string) bool {
+    switch v {
+    case "", "0", "false", "FALSE", "no", "No", "off":
+        return false
+    default:
+        return true
     }
 }
 
@@ -38,4 +47,3 @@ func addr(a string) string {
     }
     return ":" + a
 }
-

@@ -6,15 +6,14 @@ import (
     "time"
 
     "github.com/labstack/echo/v4"
-    "github.com/labstack/echo/v4/middleware"
+    mw "github.com/alibo/envoy-forwardauth/apps/backend/internal/logging"
 )
 
 func main() {
     e := echo.New()
     e.HideBanner = true
     e.HidePort = true
-    e.Use(middleware.Recover())
-    e.Use(middleware.Logger())
+    e.Use(mw.Middleware())
 
     e.GET("/healthz", func(c echo.Context) error { return c.String(http.StatusOK, "ok") })
     e.Any("/*", func(c echo.Context) error {
@@ -39,4 +38,3 @@ func main() {
     if v := os.Getenv("ADDR"); v != "" { addr = v }
     _ = e.Start(addr)
 }
-
