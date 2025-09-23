@@ -1,5 +1,11 @@
 # Forward Auth Demo (Go + Envoy/Contour)
 
+![CI](https://github.com/alibo/envoy-forwardauth/actions/workflows/ci.yml/badge.svg)
+![Go Version](https://img.shields.io/badge/go-1.25-blue)
+![Latest Tag](https://img.shields.io/github/v/tag/alibo/envoy-forwardauth)
+![GHCR Auth](https://img.shields.io/badge/GHCR-envoy--forwardauth--auth-0A66C2)
+![GHCR Backend](https://img.shields.io/badge/GHCR-envoy--forwardauth--backend-0A66C2)
+
 This repository provides a Go-based external authorization service that supports both Envoy ext_authz gRPC and HTTP forward-auth modes, plus a simple upstream backend. It includes local Docker Compose, Kubernetes manifests with Contour HTTPProxy and ExtensionService, and CI/CD to GHCR.
 
 ## Features
@@ -41,5 +47,16 @@ Images are published to GHCR by CI on pushes and tags.
   - Pull: `docker pull ghcr.io/alibo/envoy-forwardauth-backend:sha-<shortsha>` or `vX.Y.Z`.
   - Run: `docker run --rm -p 8081:8081 ghcr.io/alibo/envoy-forwardauth-backend:latest`
   - Key env: `ADDR` (default `:8081`).
+
+Latest tags
+
+| Image | Tags | Package Page |
+| --- | --- | --- |
+| `ghcr.io/alibo/envoy-forwardauth-auth` | `sha-<shortsha>`, `vX.Y.Z` | https://github.com/alibo/envoy-forwardauth/pkgs/container/envoy-forwardauth-auth |
+| `ghcr.io/alibo/envoy-forwardauth-backend` | `sha-<shortsha>`, `vX.Y.Z` | https://github.com/alibo/envoy-forwardauth/pkgs/container/envoy-forwardauth-backend |
+
+List tags via CLI
+- With `skopeo`: `skopeo list-tags docker://ghcr.io/alibo/envoy-forwardauth-auth`
+- With `crane`: `crane ls ghcr.io/alibo/envoy-forwardauth-auth`
 
 Note: GHCR may require authentication for rate limits. Login with `echo "$GITHUB_TOKEN" | docker login ghcr.io -u <your-username> --password-stdin`.
