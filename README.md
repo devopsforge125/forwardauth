@@ -15,7 +15,7 @@ This repository provides a Go-based external authorization service that supports
 - Direct endpoints: auth HTTP `:8080`, gRPC `:9090`, backend `:8081`.
 
 ## Kubernetes (Contour/OpenShift)
-- Install Contour (or your fork exposing ext_authz).
+- Install Contour (or this [fork](https://github.com/snapp-incubator/contour/) that exposed http-based ext_authz).
 - Apply base: `kubectl apply -k deploy/k8s/base`.
 - Two HTTPProxy examples are provided using `auth-grpc` and `auth-http` ExtensionServices.
 
@@ -31,3 +31,15 @@ This repository provides a Go-based external authorization service that supports
 
 Images are published to GHCR by CI on pushes and tags.
 
+## Container Images (GHCR)
+- Auth service: `ghcr.io/alibo/envoy-forwardauth-auth`
+  - Pull: `docker pull ghcr.io/alibo/envoy-forwardauth-auth:sha-<shortsha>` or a semver tag `vX.Y.Z` when released.
+  - Run: `docker run --rm -p 8080:8080 -p 9090:9090 ghcr.io/alibo/envoy-forwardauth-auth:latest`
+  - Key env: `HTTP_ADDR` (default `:8080`), `GRPC_ADDR` (default `:9090`), `AUTH_ACCEPT_TOKEN` (default `good`), `LOG_JSON` (default `1`).
+
+- Backend service: `ghcr.io/alibo/envoy-forwardauth-backend`
+  - Pull: `docker pull ghcr.io/alibo/envoy-forwardauth-backend:sha-<shortsha>` or `vX.Y.Z`.
+  - Run: `docker run --rm -p 8081:8081 ghcr.io/alibo/envoy-forwardauth-backend:latest`
+  - Key env: `ADDR` (default `:8081`).
+
+Note: GHCR may require authentication for rate limits. Login with `echo "$GITHUB_TOKEN" | docker login ghcr.io -u <your-username> --password-stdin`.
