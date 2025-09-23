@@ -32,3 +32,15 @@ func TestParseBool(t *testing.T) {
     if !parseBool("1") { t.Fatalf("1 should be true") }
     if !parseBool("true") { t.Fatalf("true should be true") }
 }
+
+func TestNew_Defaults(t *testing.T) {
+    t.Setenv("HTTP_ADDR", "")
+    t.Setenv("GRPC_ADDR", "")
+    t.Setenv("AUTH_ACCEPT_TOKEN", "")
+    t.Setenv("LOG_JSON", "")
+    cfg := New()
+    if cfg.HTTPAddr == "" || cfg.GRPCAddr == "" { t.Fatalf("addrs not set: %v", cfg) }
+    if cfg.AcceptToken == "" { t.Fatalf("default token empty") }
+    // Default JSON true
+    if !cfg.LogJSON { t.Fatalf("LogJSON default should be true") }
+}

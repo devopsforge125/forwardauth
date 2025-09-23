@@ -39,8 +39,15 @@ func TestMiddleware_EndToEnd(t *testing.T) {
     req := httptest.NewRequest(http.MethodGet, "/x?foo=1", nil)
     req.Header.Set("Authorization", "Bearer secret")
     req.Header.Set("X-Test", "a")
+    req.RemoteAddr = "127.0.0.1"
     rec := httptest.NewRecorder()
     e.ServeHTTP(rec, req)
     if rec.Code != 201 { t.Fatalf("want 201 got %d", rec.Code) }
     if rec.Header().Get("X-Resp") != "yes" { t.Fatalf("missing response header") }
+}
+
+func TestResponseRecorder_DefaultStatus(t *testing.T) {
+    rr := &ResponseRecorder{ResponseWriter: httptest.NewRecorder()}
+    rr.Write([]byte("ok"))
+    if rr.status != 200 { t.Fatalf("default status not 200, got %d", rr.status) }
 }
