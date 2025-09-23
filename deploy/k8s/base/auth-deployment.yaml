@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forwardauth
+  namespace: forwardauth
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: forwardauth }
+  template:
+    metadata:
+      labels: { app: forwardauth }
+    spec:
+      serviceAccountName: forwardauth
+      containers:
+      - name: auth
+        image: ghcr.io/alibo/envoy-forwardauth-auth:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - { name: HTTP_ADDR, value: ":8080" }
+        - { name: GRPC_ADDR, value: ":9090" }
+        - { name: AUTH_ACCEPT_TOKEN, value: "good" }
+        ports:
+        - { name: http, containerPort: 8080 }
+        - { name: grpc, containerPort: 9090 }
+        readinessProbe:
+          httpGet: { path: /api/v1/auth/http/healthz, port: http }
+          initialDelaySeconds: 2
+          periodSeconds: 5
+        livenessProbe:
+          httpGet: { path: /api/v1/auth/http/healthz, port: http }
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+      securityContext:
+        runAsNonRoot: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forwardauth
+  namespace: forwardauth
+spec:
+  selector: { app: forwardauth }
+  ports:
+  - { name: http, port: 8080, targetPort: http }
+  - { name: grpc, port: 9090, targetPort: grpc }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: forwardauth
+  namespace: forwardauth

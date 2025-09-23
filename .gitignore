@@ -1,0 +1,16 @@
+# Go
+bin/
+dist/
+coverage.out
+*.test
+*.local
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Docker
+**/.env
+**/vendor/
+

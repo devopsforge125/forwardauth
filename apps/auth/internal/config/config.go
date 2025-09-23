@@ -1,0 +1,41 @@
+package config
+
+import (
+    "net"
+    "os"
+)
+
+type Config struct {
+    HTTPAddr       string
+    GRPCAddr       string
+    AcceptToken    string
+    LogJSON        bool
+}
+
+func getenv(key, def string) string {
+    if v := os.Getenv(key); v != "" {
+        return v
+    }
+    return def
+}
+
+func New() Config {
+    return Config{
+        HTTPAddr:    addr(getenv("HTTP_ADDR", ":8080")),
+        GRPCAddr:    addr(getenv("GRPC_ADDR", ":9090")),
+        AcceptToken: getenv("AUTH_ACCEPT_TOKEN", "good"),
+        LogJSON:     getenv("LOG_JSON", "") != "",
+    }
+}
+
+func addr(a string) string {
+    // Normalize address to ":port" or "host:port"; allow plain port
+    if _, _, err := net.SplitHostPort(a); err == nil {
+        return a
+    }
+    if a != "" && a[0] == ':' {
+        return a
+    }
+    return ":" + a
+}
+

@@ -1,0 +1,38 @@
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: forwardauth-demo
+  namespace: forwardauth
+spec:
+  virtualhost:
+    fqdn: demo.local
+  routes:
+  - conditions:
+    - prefix: /
+    services:
+    - name: upstream-backend
+      port: 8081
+    authorization:
+      extensionRef:
+        name: auth-grpc
+        namespace: forwardauth
+---
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: forwardauth-demo-http
+  namespace: forwardauth
+spec:
+  virtualhost:
+    fqdn: demo-http.local
+  routes:
+  - conditions:
+    - prefix: /
+    services:
+    - name: upstream-backend
+      port: 8081
+    authorization:
+      extensionRef:
+        name: auth-http
+        namespace: forwardauth
+
