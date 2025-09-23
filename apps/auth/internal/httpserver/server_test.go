@@ -43,3 +43,11 @@ func TestHealth(t *testing.T) {
     s.e.ServeHTTP(rec, req)
     if rec.Code != http.StatusOK { t.Fatalf("want 200 got %d", rec.Code) }
 }
+
+func TestForward_ExactPrefix(t *testing.T) {
+    s := New("good")
+    req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/http/forward?decision=allow", nil)
+    rec := httptest.NewRecorder()
+    s.e.ServeHTTP(rec, req)
+    if rec.Code != http.StatusOK { t.Fatalf("want 200 got %d", rec.Code) }
+}

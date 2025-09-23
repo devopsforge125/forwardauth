@@ -4,6 +4,7 @@ import (
     "net/http"
     "net/http/httptest"
     "testing"
+    "github.com/labstack/echo/v4"
 )
 
 func TestCopyHeaders(t *testing.T) {
@@ -28,3 +29,18 @@ func TestResponseRecorder(t *testing.T) {
     if rr.size != 2 { t.Fatalf("size not tracked") }
 }
 
+func TestMiddleware_EndToEnd(t *testing.T) {
+    e := echo.New()
+    e.Use(Middleware())
+    e.GET("/x", func(c echo.Context) error {
+        c.Response().Header().Set("X-Resp", "yes")
+        return c.String(201, "ok")
+    })
+    req := httptest.NewRequest(http.MethodGet, "/x?foo=1", nil)
+    req.Header.Set("Authorization", "Bearer secret")
+    req.Header.Set("X-Test", "a")
+    rec := httptest.NewRecorder()
+    e.ServeHTTP(rec, req)
+    if rec.Code != 201 { t.Fatalf("want 201 got %d", rec.Code) }
+    if rec.Header().Get("X-Resp") != "yes" { t.Fatalf("missing response header") }
+}

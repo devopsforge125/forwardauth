@@ -24,3 +24,11 @@ func TestNew_FromEnv(t *testing.T) {
     // unset ensures defaults
     os.Unsetenv("HTTP_ADDR"); os.Unsetenv("GRPC_ADDR"); os.Unsetenv("AUTH_ACCEPT_TOKEN"); os.Unsetenv("LOG_JSON")
 }
+
+func TestParseBool(t *testing.T) {
+    if parseBool("") { t.Fatalf("empty should be false") }
+    if parseBool("0") { t.Fatalf("0 should be false") }
+    if parseBool("false") { t.Fatalf("false should be false") }
+    if !parseBool("1") { t.Fatalf("1 should be true") }
+    if !parseBool("true") { t.Fatalf("true should be true") }
+}
