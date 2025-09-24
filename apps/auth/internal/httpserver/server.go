@@ -15,16 +15,17 @@ import (
 type Server struct {
     e            *echo.Echo
     AcceptToken  string
+    DenyStatus   int
 }
 
-func New(acceptToken string) *Server {
+func New(acceptToken string, denyStatus int) *Server {
     e := echo.New()
     e.HideBanner = true
     e.HidePort = true
     e.Use(middleware.Recover())
     e.Use(logmw.Middleware())
 
-    s := &Server{e: e, AcceptToken: acceptToken}
+    s := &Server{e: e, AcceptToken: acceptToken, DenyStatus: denyStatus}
     g := e.Group("/api/v1/auth/http")
     g.GET("/healthz", s.health)
     g.Any("/forward", s.forward)   // Support exact prefix
@@ -55,7 +56,11 @@ func (s *Server) forward(c echo.Context) error {
         })
     }
     c.Response().Header().Set("x-authz", "deny")
-    return c.JSON(http.StatusForbidden, map[string]any{
+    status := http.StatusForbidden
+    if s.DenyStatus == http.StatusUnauthorized {
+        status = http.StatusUnauthorized
+    }
+    return c.JSON(status, map[string]any{
         "decision": "deny",
         "datetime": now,
         "request_headers": hdr,

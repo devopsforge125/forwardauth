@@ -8,7 +8,7 @@ import (
 )
 
 func TestForward_AllowAndDeny(t *testing.T) {
-    s := New("good")
+    s := New("good", http.StatusForbidden)
 
     // Allow by path
     req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/http/forward/allow?x=1", nil)
@@ -37,7 +37,7 @@ func TestForward_AllowAndDeny(t *testing.T) {
 }
 
 func TestHealth(t *testing.T) {
-    s := New("good")
+    s := New("good", http.StatusForbidden)
     req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/http/healthz", nil)
     rec := httptest.NewRecorder()
     s.e.ServeHTTP(rec, req)
@@ -45,7 +45,7 @@ func TestHealth(t *testing.T) {
 }
 
 func TestForward_ExactPrefix(t *testing.T) {
-    s := New("good")
+    s := New("good", http.StatusForbidden)
     req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/http/forward?decision=allow", nil)
     rec := httptest.NewRecorder()
     s.e.ServeHTTP(rec, req)
@@ -53,9 +53,18 @@ func TestForward_ExactPrefix(t *testing.T) {
 }
 
 func TestGRPCHealthRoute(t *testing.T) {
-    s := New("good")
+    s := New("good", http.StatusForbidden)
     req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/grpc/healthz", nil)
     rec := httptest.NewRecorder()
     s.e.ServeHTTP(rec, req)
     if rec.Code != http.StatusOK { t.Fatalf("want 200 got %d", rec.Code) }
+}
+
+func TestForward_DenyWith401(t *testing.T) {
+    s := New("good", http.StatusUnauthorized)
+    req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/http/forward?decision=deny", nil)
+    rec := httptest.NewRecorder()
+    s.e.ServeHTTP(rec, req)
+    if rec.Code != http.StatusUnauthorized { t.Fatalf("want 401 got %d", rec.Code) }
+    if rec.Header().Get("x-authz") != "deny" { t.Fatalf("missing deny header") }
 }

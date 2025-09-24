@@ -10,6 +10,7 @@ type Config struct {
     GRPCAddr       string
     AcceptToken    string
     LogJSON        bool
+    DenyStatus     int
 }
 
 func getenv(key, def string) string {
@@ -20,11 +21,22 @@ func getenv(key, def string) string {
 }
 
 func New() Config {
+    // Parse deny status; default 403, allow 401
+    ds := 403
+    if v := getenv("AUTH_DENY_STATUS", ""); v != "" {
+        switch v {
+        case "401":
+            ds = 401
+        case "403":
+            ds = 403
+        }
+    }
     return Config{
         HTTPAddr:    addr(getenv("HTTP_ADDR", ":8080")),
         GRPCAddr:    addr(getenv("GRPC_ADDR", ":9090")),
         AcceptToken: getenv("AUTH_ACCEPT_TOKEN", "good"),
         LogJSON:     parseBool(getenv("LOG_JSON", "1")),
+        DenyStatus:  ds,
     }
 }
 

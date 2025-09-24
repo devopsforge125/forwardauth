@@ -41,7 +41,7 @@ Images are published to GHCR by CI on pushes and tags.
 - Auth service: `ghcr.io/alibo/envoy-forwardauth-auth`
   - Pull: `docker pull ghcr.io/alibo/envoy-forwardauth-auth:sha-<shortsha>` or a semver tag `vX.Y.Z` when released.
   - Run: `docker run --rm -p 8080:8080 -p 9090:9090 ghcr.io/alibo/envoy-forwardauth-auth:latest`
-  - Key env: `HTTP_ADDR` (default `:8080`), `GRPC_ADDR` (default `:9090`), `AUTH_ACCEPT_TOKEN` (default `good`), `LOG_JSON` (default `1`).
+- Key env: `HTTP_ADDR` (default `:8080`), `GRPC_ADDR` (default `:9090`), `AUTH_ACCEPT_TOKEN` (default `good`), `LOG_JSON` (default `1`), `AUTH_DENY_STATUS` (default `403`, set to `401` to return Unauthorized).
 
 - Backend service: `ghcr.io/alibo/envoy-forwardauth-backend`
   - Pull: `docker pull ghcr.io/alibo/envoy-forwardauth-backend:sha-<shortsha>` or `vX.Y.Z`.

@@ -20,6 +20,7 @@ spec:
         - { name: HTTP_ADDR, value: ":8080" }
         - { name: GRPC_ADDR, value: ":9090" }
         - { name: AUTH_ACCEPT_TOKEN, value: "good" }
+        - { name: AUTH_DENY_STATUS, value: "403" }
         ports:
         - { name: http, containerPort: 8080 }
         - { name: grpc, containerPort: 9090 }

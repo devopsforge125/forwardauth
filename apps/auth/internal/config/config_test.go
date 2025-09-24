@@ -16,13 +16,15 @@ func TestNew_FromEnv(t *testing.T) {
     t.Setenv("GRPC_ADDR", ":9095")
     t.Setenv("AUTH_ACCEPT_TOKEN", "token123")
     t.Setenv("LOG_JSON", "1")
+    t.Setenv("AUTH_DENY_STATUS", "401")
     cfg := New()
     if cfg.HTTPAddr != ":8085" { t.Fatalf("HTTPAddr = %q", cfg.HTTPAddr) }
     if cfg.GRPCAddr != ":9095" { t.Fatalf("GRPCAddr = %q", cfg.GRPCAddr) }
     if cfg.AcceptToken != "token123" { t.Fatalf("AcceptToken = %q", cfg.AcceptToken) }
     if !cfg.LogJSON { t.Fatalf("LogJSON expected true") }
+    if cfg.DenyStatus != 401 { t.Fatalf("DenyStatus = %d", cfg.DenyStatus) }
     // unset ensures defaults
-    os.Unsetenv("HTTP_ADDR"); os.Unsetenv("GRPC_ADDR"); os.Unsetenv("AUTH_ACCEPT_TOKEN"); os.Unsetenv("LOG_JSON")
+    os.Unsetenv("HTTP_ADDR"); os.Unsetenv("GRPC_ADDR"); os.Unsetenv("AUTH_ACCEPT_TOKEN"); os.Unsetenv("LOG_JSON"); os.Unsetenv("AUTH_DENY_STATUS")
 }
 
 func TestParseBool(t *testing.T) {
@@ -38,9 +40,11 @@ func TestNew_Defaults(t *testing.T) {
     t.Setenv("GRPC_ADDR", "")
     t.Setenv("AUTH_ACCEPT_TOKEN", "")
     t.Setenv("LOG_JSON", "")
+    t.Setenv("AUTH_DENY_STATUS", "")
     cfg := New()
     if cfg.HTTPAddr == "" || cfg.GRPCAddr == "" { t.Fatalf("addrs not set: %v", cfg) }
     if cfg.AcceptToken == "" { t.Fatalf("default token empty") }
     // Default JSON true
     if !cfg.LogJSON { t.Fatalf("LogJSON default should be true") }
+    if cfg.DenyStatus != 403 { t.Fatalf("DenyStatus default should be 403, got %d", cfg.DenyStatus) }
 }

@@ -25,7 +25,7 @@ func main() {
     logx.Init(cfg.LogJSON)
 
     // Start HTTP server
-    httpSrv := httpserver.New(cfg.AcceptToken)
+    httpSrv := httpserver.New(cfg.AcceptToken, cfg.DenyStatus)
     go func() {
         if err := httpSrv.Start(cfg.HTTPAddr); err != nil {
             log.Fatalf("http server error: %v", err)
@@ -33,7 +33,7 @@ func main() {
     }()
 
     // Start gRPC server
-    grpcSrv := grpcserver.New(cfg.AcceptToken)
+    grpcSrv := grpcserver.New(cfg.AcceptToken, cfg.DenyStatus)
     ln, err := net.Listen("tcp", cfg.GRPCAddr)
     if err != nil {
         log.Fatalf("grpc listen error: %v", err)

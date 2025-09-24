@@ -22,10 +22,11 @@ type Server struct {
     authv3.UnimplementedAuthorizationServer
     AcceptToken string
     grpcServer  *grpc.Server
+    DenyStatus  int
 }
 
-func New(acceptToken string, opts ...grpc.ServerOption) *Server {
-    s := &Server{AcceptToken: acceptToken}
+func New(acceptToken string, denyStatus int, opts ...grpc.ServerOption) *Server {
+    s := &Server{AcceptToken: acceptToken, DenyStatus: denyStatus}
     s.grpcServer = grpc.NewServer(opts...)
     authv3.RegisterAuthorizationServer(s.grpcServer, s)
     return s
@@ -67,10 +68,17 @@ func (s *Server) Check(ctx context.Context, req *authv3.CheckRequest) (*authv3.C
         }, nil
     }
     logx.L.Info("ext_authz", "component", "auth-grpc", "decision", "deny", "path", path, "query", rawQuery)
+    // Map configured deny status to Envoy enum
+    var sc typev3.StatusCode
+    if s.DenyStatus == http.StatusUnauthorized {
+        sc = typev3.StatusCode_Unauthorized
+    } else {
+        sc = typev3.StatusCode_Forbidden
+    }
     return &authv3.CheckResponse{
         Status: &statuspb.Status{Code: int32(codes.PermissionDenied)},
         HttpResponse: &authv3.CheckResponse_DeniedResponse{DeniedResponse: &authv3.DeniedHttpResponse{
-            Status: &typev3.HttpStatus{Code: typev3.StatusCode_Forbidden},
+            Status: &typev3.HttpStatus{Code: sc},
             Headers: []*corev3.HeaderValueOption{{Header: &corev3.HeaderValue{Key: "x-authz", Value: "deny"}}},
             Body:    "access denied",
         }},
