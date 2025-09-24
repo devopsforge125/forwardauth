@@ -1,21 +1,28 @@
 apiVersion: projectcontour.io/v1
 kind: HTTPProxy
 metadata:
-  name: forwardauth-demo
+  name: forwardauth-demo-grpc
   namespace: forwardauth
 spec:
+  ingressClassName: private
   virtualhost:
-    fqdn: demo.local
+    fqdn: demo-grpc.local
+    authorization:
+      serviceAPIType: grpc
+      responseTimeout: 500ms
+      failOpen: false
+      extensionRef:
+        name: auth-grpc
+        namespace: forwardauth
+    tls:
+      secretName: openshift-ingress/letsencrypt
   routes:
   - conditions:
     - prefix: /
     services:
     - name: upstream-backend
       port: 8081
-    authorization:
-      extensionRef:
-        name: auth-grpc
-        namespace: forwardauth
+
 ---
 apiVersion: projectcontour.io/v1
 kind: HTTPProxy
@@ -23,15 +30,13 @@ metadata:
   name: forwardauth-demo-http
   namespace: forwardauth
 spec:
+  ingressClassName: private
   virtualhost:
     fqdn: demo-http.local
-  routes:
-  - conditions:
-    - prefix: /
-    services:
-    - name: upstream-backend
-      port: 8081
     authorization:
+      serviceAPIType: http
+      responseTimeout: 500ms
+      failOpen: false
       extensionRef:
         name: auth-http
         namespace: forwardauth
@@ -40,3 +45,11 @@ spec:
         - exact: Authorization
           ignoreCase: true
         pathPrefix: /api/v1/auth/http/forward
+    tls:
+      secretName: openshift-ingress/letsencrypt
+  routes:
+  - conditions:
+    - prefix: /
+    services:
+    - name: upstream-backend
+      port: 8081
